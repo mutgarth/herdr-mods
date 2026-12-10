@@ -52,8 +52,8 @@ export default class MediaViewer extends View {
   }
 
   open(file, cx) {
-    // The helper routes video/audio/GIF to an actual terminal player; other media
-    // stay in this native preview pane. It never opens a browser or uploads files.
+    // Videos use QuickTime; audio/GIF use the terminal player. Other media stay
+    // in this native preview pane. No browser or upload is involved.
     cx.spawn(async (cx) => {
       try {
         const r = await this.helper(["kind", file]);
@@ -127,10 +127,11 @@ export default class MediaViewer extends View {
           .cursor_pointer().hover(s => s.bg(t.hover))
           .on_click((_e, cx) => this.open(item.file, cx))
           .child(div().font_semibold().truncate().child("▶  " + item.name))
+          .when(item.kind === "video", el => el.child(div().text_color(t.accent).child("Open in QuickTime")))
           .child(div().text_color(t.muted).truncate().child(item.file)));
       }
       if (!this.recent.length) shelf.child("Drop a file here or choose Open file to add it.");
-      shelf.child(div().text_color(t.muted).child("Videos open in a Herdr player tab. Space plays or pauses; arrows seek; Q closes the player."));
+      shelf.child(div().text_color(t.muted).child("Videos open in QuickTime. Press Space to play or pause."));
       return root.child(shelf);
     }
     if (d.kind === "pdf") root.child(h_flex().gap(8).px(12).pb(8).items_center()
@@ -147,7 +148,7 @@ export default class MediaViewer extends View {
         .child(image(d.image).w(Math.max(1, d.width * fit * this.zoom)).h(Math.max(1, d.height * fit * this.zoom))));
     } else if (this.editor) root.child(Editor.new(this.editor).flex_1().min_h(0));
     else if (["video", "audio", "animation"].includes(d.kind)) {
-      root.child(div().p(12).child(this.button("play", "Open player", cx => this.open(d.file, cx))));
+      root.child(div().p(12).child(this.button("play", d.kind === "video" ? "Open in QuickTime" : "Open player", cx => this.open(d.file, cx))));
     } else root.child(div().p(12).text_color(t.muted).child("No inline preview for this format."));
     root.child(h_flex().p(12).gap(8).items_center().flex_none()
       .child(div().flex_1().text_color(t.muted).child(`${d.kind} · ${(d.bytes / 1024).toFixed(1)} KB`))

@@ -52,13 +52,21 @@ class MediaTests(unittest.TestCase):
 
     def test_routes_and_preserves_space(self):
         with patch.object(media, "executable", return_value="mpv"), patch.object(media, "app_command") as command:
-            media.open_file(Path("/tmp/a.mp4"), "sp-local")
+            media.open_file(Path("/tmp/a.wav"), "sp-local")
             args = command.call_args.args[1]
             self.assertEqual(args["space"], "sp-local")
-            self.assertEqual(args["argv"][-1], "/tmp/a.mp4")
+            self.assertEqual(args["argv"][-1], "/tmp/a.wav")
             self.assertNotIn("mod", args)
             media.open_file(Path("/tmp/a.pdf"), "sp-local")
             self.assertEqual(command.call_args.args[1]["mod"], "media-viewer")
+
+    def test_video_opens_quicktime_directly_without_a_terminal_player(self):
+        path = Path('/tmp/clip one; $(literal).MP4')
+        with patch.object(media, "call") as launch, patch.object(media, "app_command") as tab:
+            result = media.open_file(path)
+        launch.assert_called_once_with(["/usr/bin/open", "-a", "QuickTime Player", path])
+        tab.assert_not_called()
+        self.assertEqual(result["viewer"], "QuickTime Player")
 
     def test_reject_remote_space_urls_and_control_characters(self):
         with self.assertRaises(ValueError):

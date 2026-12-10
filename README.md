@@ -6,23 +6,24 @@ Herdr and does not alter its shipped mods.
 
 ## Media viewer
 
-Open videos **inside a Herdr terminal tab**, preview PDFs/images/text in native
-mod panes, and open audio or animated GIFs without leaving Herdr.
+Open videos in **QuickTime Player from a normal-click Herdr card**, preview
+PDFs/images/text in native mod panes, and play audio/GIFs in a Herdr terminal.
 
 Supported routes:
 
 | Files | Viewer |
 | --- | --- |
-| MP4, MOV, M4V, WebM, MKV, AVI, MPEG | mpv using Kitty terminal graphics |
+| Video files, including MP4 and MOV | QuickTime Player (format/codec support varies) |
 | GIF | Animated mpv playback |
 | MP3, M4A, AAC, WAV, FLAC, OGG, Opus, AIFF | mpv audio playback |
 | PNG, JPEG, WebP, AVIF, HEIC, TIFF, BMP, SVG | Native image preview; fit and zoom |
 | PDF | Native PDFKit page rasterization; page navigation and zoom |
 | UTF-8 text, Markdown, JSON, code | Read-only text editor; preview capped at 400 KB |
 
-Codec support depends on the installed mpv build; image formats depend on macOS's
-image decoders. Video starts paused so opening
-a link does not unexpectedly play sound. Press **Space** to start.
+Video codec support depends on QuickTime; audio/GIF support depends on mpv.
+Image formats depend on macOS's decoders. Press **Space** in QuickTime to play
+or pause. MP4 playback has been verified with a local export; not every video
+container is supported by QuickTime.
 
 ### Install on macOS
 
@@ -76,11 +77,17 @@ follow, including with Command held. Use the native media shelf for dependable
 normal clicks. The mod does not change Codex's click handling or require a custom
 Codex build. A `result.mp4` tab inside Codex is not a Herdr player.
 
-Player controls: **Space** play/pause, **←/→** seek 5 seconds, **↑/↓** seek 60
+Videos open directly in QuickTime without creating an mpv terminal. The Media
+shelf labels their cards **Open in QuickTime**. Codex's conversation link still
+uses Codex's own preview; use the separate Herdr shelf or the CLI command above.
+
+Terminal audio/GIF player controls: **Space** play/pause, **←/→** seek 5 seconds, **↑/↓** seek 60
 seconds, **M** mute, **9/0** volume, **Q** close the player tab. At end of a video,
 the last frame remains visible. **Home** seeks to the beginning.
 
-Video uses terminal graphics rather than a webview. Terminal hosts that omit pixel
+The optional `helper.py play <file>` command retains experimental terminal video
+playback when explicitly run in a Herdr terminal. Normal video cards use QuickTime.
+Terminal graphics hosts that omit pixel
 dimensions use a font-size estimate at launch. If the image is too large or small,
 set `HERDR_MEDIA_CELL_WIDTH` and `HERDR_MEDIA_CELL_HEIGHT` in the environment of
 the player (defaults on macOS: 17 × 34 physical pixels). Reopen after resizing a

@@ -67,6 +67,23 @@ player. The total is now 10 Python tests plus 3 JavaScript tests. Herdr's mod ch
 passes. The shelf watches only its own small state folder, with no polling of
 terminal content or recording folders.
 
+## QuickTime video handoff
+
+At the user's request, normal video opening now calls
+`/usr/bin/open -a "QuickTime Player" <file>` directly. It creates no terminal
+player and requires no changes to Codex. Video cards explicitly say **Open in
+QuickTime**. A dedicated **Media** tab was created in the local Vedit space.
+
+A new routing test verifies the exact argument array (including a filename with
+spaces and shell punctuation) and ensures no Herdr player tab is created. Totals:
+11 Python tests and 3 JavaScript tests, all passing; installed mod check passes.
+The actual local MP4 was opened and its picture verified in QuickTime during the
+session. Assistant-controlled card clicking remained interrupted by concurrent UI
+changes, so that precise interaction is not claimed as a passed acceptance check.
+
+Earlier terminal-video checks above describe the optional `play` route, not the
+current default. Video formats unsupported by QuickTime still need another player.
+
 ## Environment changes
 
 Installing mpv through Homebrew pulled in new dependencies and upgraded existing

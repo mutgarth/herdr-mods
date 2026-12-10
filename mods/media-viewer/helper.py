@@ -120,9 +120,12 @@ def local_space():
 def open_file(path, space=None):
     if space and "/" in space:
         raise ValueError("Local media must be opened in a local Herdr space")
+    if kind(path) == "video":
+        call(["/usr/bin/open", "-a", "QuickTime Player", path])
+        return {"viewer": "QuickTime Player", "file": str(path)}
     args = {"name": "Media · " + path.name}
     args["space"] = space or local_space()
-    if kind(path) in {"video", "audio", "animation"}:
+    if kind(path) in {"audio", "animation"}:
         executable("mpv")  # Fail before creating a tab if the dependency is missing.
         args["argv"] = ["/usr/bin/python3", str(ROOT / "helper.py"), "play", str(path)]
     else:
