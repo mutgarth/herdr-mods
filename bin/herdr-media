@@ -1,0 +1,11 @@
+#!/usr/bin/python3
+"""Convenient source-checkout launcher; no installation on PATH required."""
+from pathlib import Path
+import os
+import sys
+
+source = Path(__file__).resolve().parents[1] / "mods/media-viewer/helper.py"
+if len(sys.argv) < 2:
+    print("Usage: herdr-media /absolute/path/to/video.mp4", file=sys.stderr)
+    sys.exit(2)
+os.execv("/usr/bin/python3", ["/usr/bin/python3", str(source), "open", *sys.argv[1:]])

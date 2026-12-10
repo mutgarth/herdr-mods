@@ -1,0 +1,15 @@
+{
+  "place": "none",
+  "size": 600,
+  "focusable": true,
+  "palette": [{
+    "title": "Media viewer: open a file",
+    "command": "tab.new",
+    "args": { "name": "Media viewer", "mod": "media-viewer" },
+    "words": "mp4 video audio image gif pdf preview"
+  }],
+  "link_handlers": [{
+    "kind": "file",
+    "pattern": "(?i)\\.(mp4|m4v|mov|webm|mkv|avi|mpeg|mpg|gif|mp3|m4a|aac|wav|flac|ogg|opus|aiff|png|jpe?g|webp|avif|heic|heif|tiff?|bmp|svg|pdf|txt|md|json|csv|log|ya?ml|toml|rs|py|js|ts|tsx|jsx|css|html)$"
+  }]
+}

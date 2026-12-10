@@ -1,0 +1,98 @@
+# Herdr mods
+
+Personal, local-first mods for [Herdr Desktop](https://github.com/herdrdev/herdr-app).
+Each mod lives in its own folder under `mods/`. This repository is independent of
+Herdr and does not alter its shipped mods.
+
+## Media viewer
+
+Open videos **inside a Herdr terminal tab**, preview PDFs/images/text in native
+mod panes, and open audio or animated GIFs without leaving Herdr.
+
+Supported routes:
+
+| Files | Viewer |
+| --- | --- |
+| MP4, MOV, M4V, WebM, MKV, AVI, MPEG | mpv using Kitty terminal graphics |
+| GIF | Animated mpv playback |
+| MP3, M4A, AAC, WAV, FLAC, OGG, Opus, AIFF | mpv audio playback |
+| PNG, JPEG, WebP, AVIF, HEIC, TIFF, BMP, SVG | Native image preview; fit and zoom |
+| PDF | Native PDFKit page rasterization; page navigation and zoom |
+| UTF-8 text, Markdown, JSON, code | Read-only text editor; preview capped at 400 KB |
+
+Codec support depends on the installed mpv build; image formats depend on macOS's
+image decoders. Video starts paused so opening
+a link does not unexpectedly play sound. Press **Space** to start.
+
+### Install on macOS
+
+Requirements: Herdr Desktop with file-link handlers, Python 3, Xcode Command Line
+Tools (`swiftc` for the small PDFKit helper), and mpv with Kitty output.
+
+```sh
+brew install mpv
+git clone https://github.com/mutgarth/herdr-mods.git
+cd herdr-mods
+/usr/bin/python3 scripts/install.py
+```
+
+Homebrew may upgrade existing dependencies when installing mpv. The installer
+itself installs `~/.config/herdr-app/mods/media-viewer/`; it does not install
+dependencies or edit settings, keybindings, or shipped mods. Run with `--replace`
+to update a previously reviewed installation. No restart is required.
+
+### Open a file now
+
+```sh
+/usr/bin/python3 bin/herdr-media /absolute/path/to/video.mp4
+```
+
+Or open Herdr's command palette and choose **Media viewer: open a file**, then
+use **Open file…** or drop a file on the viewer. Cmd-click supported file paths
+in terminal output to open them (Ctrl-click on other platforms). Herdr activates
+link handlers automatically for personal layouts; if yours does not, add
+`"media-viewer"` to your personal layout's `link_handlers` list. Do not edit a
+shipped layout; duplicate it first.
+
+Player controls: **Space** play/pause, **←/→** seek 5 seconds, **↑/↓** seek 60
+seconds, **M** mute, **9/0** volume, **Q** close the player tab. At end of a video,
+the last frame remains visible. **Home** seeks to the beginning.
+
+Video uses terminal graphics rather than a webview. Terminal hosts that omit pixel
+dimensions use a font-size estimate at launch. If the image is too large or small,
+set `HERDR_MEDIA_CELL_WIDTH` and `HERDR_MEDIA_CELL_HEIGHT` in the environment of
+the player (defaults on macOS: 17 × 34 physical pixels). Reopen after resizing a
+pane; responsive video resizing is not implemented yet.
+
+### Privacy and boundaries
+
+Media stays on the computer. The mod does not upload files or fetch URLs. Remote
+terminal paths and unresolved paths pass to other handlers; they are never opened
+as a same-named local file. Helpers use argument arrays, not a shell. Generated
+PDF/image previews are cached under `~/.config/herdr-app/media-viewer-cache/`
+because Herdr's native image loader requires assets relative to its app home.
+Delete that directory to clear previews. Cache eviction is currently manual.
+
+Herdr mods are trusted local code. Review before installing. Arbitrary binary
+formats have a details view and an explicit **Open externally** action rather
+than an invented inline renderer. This version targets macOS; Linux/Windows have
+not been validated.
+
+### Development and checks
+
+```sh
+/usr/bin/python3 -m unittest discover -s tests -v
+node --test tests/*.test.mjs
+herdr-app check ~/.config/herdr-app/mods/media-viewer
+herdr-app status
+```
+
+Read Herdr's generated `AGENTS.md`, `herdr.d.ts` and `gpui-kit.d.ts` in its app
+home. Add future mods under `mods/<name>/` and keep private media out of Git.
+See [validation](docs/validation.md) for the tested version and limitations.
+
+### Uninstall
+
+Close this mod's preview/player tabs, then remove only
+`~/.config/herdr-app/mods/media-viewer/`. Remove its entry from a personal layout's
+`link_handlers` list if present. Your terminals and other mods remain independent.
