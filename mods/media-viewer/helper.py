@@ -12,12 +12,49 @@ import struct
 import subprocess
 import sys
 import termios
+import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parent
 VIDEO = {"mp4", "m4v", "mov", "webm", "mkv", "avi", "mpeg", "mpg"}
 AUDIO = {"mp3", "m4a", "aac", "wav", "flac", "ogg", "opus", "aiff"}
 IMAGES = {"png", "jpg", "jpeg", "webp", "avif", "heic", "heif", "tif", "tiff", "bmp", "svg"}
 TEXT_LIMIT = 400_000
+
+
+def state_folder():
+    folder = Path(os.environ.get("HERDR_APP_HOME", str(Path.home() / ".config/herdr-app"))) / "media-viewer-state"
+    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    return folder
+
+
+def recent_items():
+    file = state_folder() / "recent.json"
+    if not file.exists():
+        return []
+    if file.stat().st_size > 1024 * 1024:
+        raise ValueError("Media history is too large")
+    rows = json.loads(file.read_text())
+    if not isinstance(rows, list):
+        raise ValueError("Invalid media history")
+    return [r for r in rows if isinstance(r, dict) and isinstance(r.get("file"), str)
+            and isinstance(r.get("name"), str) and Path(r["file"]).is_file()][:20]
+
+
+def remember(path, label=None):
+    path = local_file(str(path))
+    folder = state_folder()
+    with (folder / "recent.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        rows = recent_items()
+        previous = next((r["name"] for r in rows if r["file"] == str(path)), path.name)
+        rows = [r for r in rows if r["file"] != str(path)]
+        item = {"file": str(path), "name": (label or previous)[:180], "kind": kind(path), "added": time.time()}
+        rows.insert(0, item)
+        with tempfile.NamedTemporaryFile(mode="w", dir=folder, delete=False) as pending:
+            json.dump(rows[:20], pending)
+        os.replace(pending.name, folder / "recent.json")
+    return item
 
 
 def local_file(value):
@@ -187,15 +224,24 @@ def inspect(path, page=1):
 
 def main():
     parser = argparse.ArgumentParser(description="Open local media inside Herdr")
-    parser.add_argument("command", choices=["open", "play", "inspect", "kind", "external"])
-    parser.add_argument("file")
+    parser.add_argument("command", choices=["open", "play", "inspect", "kind", "external", "remember", "recent"])
+    parser.add_argument("file", nargs="?")
+    parser.add_argument("--label")
     parser.add_argument("--space")
     parser.add_argument("--page", type=int, default=1)
     args = parser.parse_args()
     try:
+        if args.command == "recent":
+            print(json.dumps(recent_items()))
+            return 0
+        if not args.file:
+            parser.error("a local file is required")
         path = local_file(args.file)
         if args.command == "open":
             result = open_file(path, args.space)
+            remember(path)
+        elif args.command == "remember":
+            result = remember(path, args.label)
         elif args.command == "play":
             play(path)
             return 0

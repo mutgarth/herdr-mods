@@ -3,6 +3,11 @@
   "size": 600,
   "focusable": true,
   "palette": [{
+    "title": "Media: show beside chat",
+    "command": "pane.split",
+    "args": { "direction": "right", "mod": "media-viewer" },
+    "words": "video play recent exports files"
+  }, {
     "title": "Media viewer: open a file",
     "command": "tab.new",
     "args": { "name": "Media viewer", "mod": "media-viewer" },

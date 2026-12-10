@@ -8,4 +8,6 @@ source = Path(__file__).resolve().parents[1] / "mods/media-viewer/helper.py"
 if len(sys.argv) < 2:
     print("Usage: herdr-media /absolute/path/to/video.mp4", file=sys.stderr)
     sys.exit(2)
-os.execv("/usr/bin/python3", ["/usr/bin/python3", str(source), "open", *sys.argv[1:]])
+command = {"add": "remember", "recent": "recent"}.get(sys.argv[1])
+args = [command, *sys.argv[2:]] if command else ["open", *sys.argv[1:]]
+os.execv("/usr/bin/python3", ["/usr/bin/python3", str(source), *args])

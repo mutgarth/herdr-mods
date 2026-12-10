@@ -48,17 +48,33 @@ to update a previously reviewed installation. No restart is required.
 ```
 
 Or open Herdr's command palette and choose **Media viewer: open a file**, then
-use **Open file…** or drop a file on the viewer. Cmd-click supported file paths
-in terminal output to open them (Ctrl-click on other platforms). Herdr activates
+use **Open file…** or drop a file on the viewer. For normal clicks beside a Codex
+conversation, choose **Media: show beside chat**. This opens a native media shelf;
+click any saved file card to open it, without a modifier key.
+
+Opened files are remembered automatically. Agents can register a new export
+without opening a player or changing focus:
+
+```sh
+/usr/bin/python3 bin/herdr-media add /absolute/path/to/export.mp4 --label "Latest export"
+```
+
+The shelf updates when an export is registered. It keeps the latest 20 local
+files, removes duplicates, preserves custom labels and hides missing files. It
+does not search your home folder or watch raw recordings. History stays in
+`~/.config/herdr-app/media-viewer-state/`.
+
+When an actual file path is exposed in terminal output, Herdr supports Cmd-click
+(Ctrl-click on other platforms). Herdr activates
 link handlers automatically for personal layouts; if yours does not, add
 `"media-viewer"` to your personal layout's `link_handlers` list. Do not edit a
 shipped layout; duplicate it first.
 
-**Inside Codex CLI:** hold **⌘ Command** while clicking the file path in the
-conversation to send it to Herdr's media handler. An ordinary click is handled
-by Codex and can open its built-in file preview, which does not use this mod.
-The mod cannot intercept Codex's ordinary mouse clicks. The same distinction
-applies to the `result.mp4` preview tab inside Codex: that is not a Herdr player.
+**Inside Codex CLI:** a focused conversation's labeled file link is handled by
+Codex's built-in preview. It may not expose a terminal hyperlink for Herdr to
+follow, including with Command held. Use the native media shelf for dependable
+normal clicks. The mod does not change Codex's click handling or require a custom
+Codex build. A `result.mp4` tab inside Codex is not a Herdr player.
 
 Player controls: **Space** play/pause, **←/→** seek 5 seconds, **↑/↓** seek 60
 seconds, **M** mute, **9/0** volume, **Q** close the player tab. At end of a video,

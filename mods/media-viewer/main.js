@@ -1,6 +1,6 @@
 import { View, div, image } from "gpui-kit";
 import { v_flex, h_flex, Editor, EditorState } from "gpui-base";
-import { appHome, checking, exec, pickFiles, props, theme, notify, nextCommand } from "herdr";
+import { appHome, checking, exec, pickFiles, props, theme, notify, nextCommand, watchFolder } from "herdr";
 
 export default class MediaViewer extends View {
   init(_props, cx) {
@@ -13,6 +13,8 @@ export default class MediaViewer extends View {
     this.serial = 0;
     this.size = { width: 600, height: 500 };
     this.focus = cx.focus_handle();
+    this.recent = [];
+    this.closed = false;
     if (checking()) return;
     cx.spawn(async (cx) => {
       for (;;) {
@@ -20,6 +22,22 @@ export default class MediaViewer extends View {
       }
     });
     if (props()?.file) this.load(props().file, 1, cx);
+    cx.spawn(async (cx) => {
+      try {
+        // The first read creates the state folder. Watch only this tiny folder;
+        // new registered exports update the shelf without polling the terminal.
+        for (;;) {
+          const result = await this.helper(["recent"]);
+          if (this.closed) return;
+          if (result.code) throw new Error(result.stderr.trim());
+          this.recent = JSON.parse(result.stdout);
+          cx.notify();
+          this.watch = watchFolder(appHome() + "/media-viewer-state");
+          await this.watch;
+          if (this.closed) return;
+        }
+      } catch (e) { if (!this.closed) { this.error = String(e.message || e); cx.notify(); } }
+    });
   }
 
   helper(args) {
@@ -43,7 +61,11 @@ export default class MediaViewer extends View {
         if (["video", "audio", "animation"].includes(JSON.parse(r.stdout).kind)) {
           const opened = await this.helper(["open", file]);
           if (opened.code) throw new Error(opened.stderr.trim());
-        } else this.load(file, 1, cx);
+        } else {
+          const added = await this.helper(["remember", file]);
+          if (added.code) throw new Error(added.stderr.trim());
+          this.load(file, 1, cx);
+        }
       } catch (e) { this.error = String(e.message || e); cx.notify(); }
     });
   }
@@ -96,11 +118,21 @@ export default class MediaViewer extends View {
     if (d) root.child(div().px(12).pb(8).text_color(t.muted).truncate().child(d.file));
     if (this.error) root.child(div().p(12).text_color(t.blocked).child(this.error));
     if (this.busy) return root.child(div().p(20).text_color(t.muted).child("Loading preview…"));
-    if (!d) return root.child(v_flex().p(24).gap(12)
-      .child("Drop a file here, or choose Open file.")
-      .child(div().text_color(t.muted).child("Video · audio · GIF · images · PDF · text"))
-      .child(div().text_color(t.muted).child("⌘-click media paths in terminal output to open them here. Normal clicks inside Codex use its own file preview."))
-      .child(div().text_color(t.muted).child("Videos open inside a Herdr player tab. Space plays or pauses; arrow keys seek; Q closes the player.")));
+    if (!d) {
+      const shelf = v_flex().id("media-shelf").flex_1().min_h(0).overflow_y_scrollbar().p(16).gap(12)
+        .child("Click a file below to open it.")
+        .child(div().text_color(t.muted).child("Video · audio · GIF · images · PDF · text"));
+      for (const [i, item] of this.recent.entries()) {
+        shelf.child(v_flex().id("recent-" + i).p(12).gap(6).rounded(6).bg(t.raised)
+          .cursor_pointer().hover(s => s.bg(t.hover))
+          .on_click((_e, cx) => this.open(item.file, cx))
+          .child(div().font_semibold().truncate().child("▶  " + item.name))
+          .child(div().text_color(t.muted).truncate().child(item.file)));
+      }
+      if (!this.recent.length) shelf.child("Drop a file here or choose Open file to add it.");
+      shelf.child(div().text_color(t.muted).child("Videos open in a Herdr player tab. Space plays or pauses; arrows seek; Q closes the player."));
+      return root.child(shelf);
+    }
     if (d.kind === "pdf") root.child(h_flex().gap(8).px(12).pb(8).items_center()
       .child(this.button("prev", "←", cx => { if (this.page > 1) this.load(d.file, this.page - 1, cx); }))
       .child(div().child(`Page ${this.page} / ${d.pages}`))
@@ -128,5 +160,5 @@ export default class MediaViewer extends View {
     return root;
   }
 
-  close() { this.serial++; this.editor?.release(); }
+  close() { this.closed = true; this.watch?.cancel(); this.serial++; this.editor?.release(); }
 }

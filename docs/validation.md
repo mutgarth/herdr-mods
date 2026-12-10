@@ -47,6 +47,26 @@ included in the repository.
 - macOS only; no Linux/Windows acceptance. Python/Swift helpers are local tools,
   not browser code, and do not upload media.
 
+## Normal-click workaround
+
+The focused Codex conversation handles labeled file links internally. Its hidden
+target is not necessarily an OSC 8 hyperlink, so the terminal handler cannot
+reliably receive Command-click on that label. The original Command-click guidance
+was insufficient for this case. No Codex configuration or binary was changed.
+
+A native media shelf now opens with **Media: show beside chat**. File cards use
+ordinary GPUI click callbacks to launch the existing player/preview route. The
+current local video was registered with the label **Native test video** and the
+shelf was opened beside the conversation. A player tab appeared after registration
+and interaction with the shelf; a complete assistant-controlled click acceptance
+was not performed while the user was actively switching workspaces.
+
+Two additional Python tests cover saved-file ordering, deduplication, retained
+labels, removed files, the 20-item limit, and registration without starting a
+player. The total is now 10 Python tests plus 3 JavaScript tests. Herdr's mod check
+passes. The shelf watches only its own small state folder, with no polling of
+terminal content or recording folders.
+
 ## Environment changes
 
 Installing mpv through Homebrew pulled in new dependencies and upgraded existing

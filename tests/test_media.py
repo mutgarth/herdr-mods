@@ -11,6 +11,29 @@ spec.loader.exec_module(media)
 
 
 class MediaTests(unittest.TestCase):
+    def test_media_shelf_is_recent_deduplicated_and_hides_missing_files(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(media.os.environ, {"HERDR_APP_HOME": folder}):
+            first = Path(folder) / "one.mp4"
+            second = Path(folder) / "two.pdf"
+            first.touch(); second.touch()
+            media.remember(first, "Native test video")
+            media.remember(second)
+            media.remember(first)
+            rows = media.recent_items()
+            self.assertEqual([r["file"] for r in rows], [str(first.resolve()), str(second.resolve())])
+            self.assertEqual(rows[0]["name"], "Native test video")
+            first.unlink()
+            self.assertEqual([r["file"] for r in media.recent_items()], [str(second.resolve())])
+
+    def test_media_shelf_is_bounded_and_registration_does_not_launch_a_player(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(media.os.environ, {"HERDR_APP_HOME": folder}), patch.object(media, "app_command") as launch:
+            for i in range(25):
+                path = Path(folder) / (str(i) + ".mp4")
+                path.touch()
+                media.remember(path)
+            self.assertEqual(len(media.recent_items()), 20)
+            launch.assert_not_called()
+
     def test_paths_remain_data_in_player_command(self):
         path = Path('/tmp/a space; $(touch NEVER).MP4')
         with patch.object(media, "executable", return_value="/usr/local/bin/mpv"):
