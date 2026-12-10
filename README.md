@@ -54,6 +54,12 @@ link handlers automatically for personal layouts; if yours does not, add
 `"media-viewer"` to your personal layout's `link_handlers` list. Do not edit a
 shipped layout; duplicate it first.
 
+**Inside Codex CLI:** hold **⌘ Command** while clicking the file path in the
+conversation to send it to Herdr's media handler. An ordinary click is handled
+by Codex and can open its built-in file preview, which does not use this mod.
+The mod cannot intercept Codex's ordinary mouse clicks. The same distinction
+applies to the `result.mp4` preview tab inside Codex: that is not a Herdr player.
+
 Player controls: **Space** play/pause, **←/→** seek 5 seconds, **↑/↓** seek 60
 seconds, **M** mute, **9/0** volume, **Q** close the player tab. At end of a video,
 the last frame remains visible. **Home** seeks to the beginning.

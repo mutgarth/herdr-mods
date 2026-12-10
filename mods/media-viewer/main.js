@@ -99,6 +99,7 @@ export default class MediaViewer extends View {
     if (!d) return root.child(v_flex().p(24).gap(12)
       .child("Drop a file here, or choose Open file.")
       .child(div().text_color(t.muted).child("Video · audio · GIF · images · PDF · text"))
+      .child(div().text_color(t.muted).child("⌘-click media paths in terminal output to open them here. Normal clicks inside Codex use its own file preview."))
       .child(div().text_color(t.muted).child("Videos open inside a Herdr player tab. Space plays or pauses; arrow keys seek; Q closes the player.")));
     if (d.kind === "pdf") root.child(h_flex().gap(8).px(12).pb(8).items_center()
       .child(this.button("prev", "←", cx => { if (this.page > 1) this.load(d.file, this.page - 1, cx); }))
